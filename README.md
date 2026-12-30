@@ -4,6 +4,8 @@ Mede a pobreza em cinco dimensões (renda, educação, infraestrutura, saúde e 
 
 Em 2017-2018, 15,8% da população (cerca de 33 milhões de pessoas) era multidimensionalmente pobre: 31,3% no Norte e 6,5% no Sul. Saúde, renda e nutrição respondem por nove décimos do índice.
 
+O notebook também investiga, com SVD, agrupamento e árvore de decisão, se há indicadores redundantes, perfis de pobreza e quais características das famílias mais se associam a ela.
+
 ## Conteúdo
 
 - `indice_pobreza_multidimensional.ipynb`: a análise, já executada.

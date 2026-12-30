@@ -1,7 +1,7 @@
 """Exemplo pequeno, conferido à mão: 4 pessoas, 4 indicadores de peso igual, k = 1/2."""
 import pandas as pd
 
-from ipm import PESOS, alkire_foster
+from ipm import PESOS, alkire_foster, familias
 
 
 def test_exemplo_a_mao():
@@ -19,3 +19,13 @@ def test_peso_amostral():
 
 def test_pesos_somam_um():
     assert abs(PESOS.sum() - 1) < 1e-12
+
+
+def test_familias():
+    dados = pd.DataFrame({"COD_UPA": 1, "NUM_DOM": 1, "NUM_UC": [1, 1, 1, 2], "V0306": [1, 2, 4, 1], "V0403": [40, 65, 8, 30],
+                          "V0404": [2, 1, 1, 1], "V0405": [4, 1, 1, 1], "UF": 29, "TIPO_SITUACAO_REG": 2, "PESO_FINAL": [10, 20, 30, 5]})
+    f = familias(dados, pd.DataFrame({"renda": [1, 1, 1, 0]}))
+    assert f.peso.tolist() == [60, 5] and f.renda.tolist() == [1, 0]
+    assert f.criancas.tolist() == [1, 0] and f.idosos.tolist() == [1, 0]
+    assert f.conjuge.tolist() == [True, False] and f.chefe_mulher.tolist() == [True, False]
+    assert f.norte_nordeste.all() and f.rural.all()

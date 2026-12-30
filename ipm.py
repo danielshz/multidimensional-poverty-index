@@ -31,7 +31,7 @@ PESOS = pd.Series({ind: 1 / len(DIMENSOES) / len(inds) for inds in DIMENSOES.val
 # nome: (posição inicial no dicionário do IBGE, tamanho)
 CHAVES = {"COD_UPA": (8, 9), "NUM_DOM": (17, 2), "NUM_UC": (19, 1)}
 MORADOR = {"UF": (1, 2), "ESTRATO_POF": (3, 4), "TIPO_SITUACAO_REG": (7, 1), **CHAVES, "V0306": (22, 2),
-           "V0403": (33, 3), "V0405": (37, 1), "V0415": (49, 1), "ANOS_ESTUDO": (76, 2),
+           "V0403": (33, 3), "V0404": (36, 1), "V0405": (37, 1), "V0415": (49, 1), "ANOS_ESTUDO": (76, 2),
            "PESO_FINAL": (92, 14), "RENDA_TOTAL": (106, 10), "NIVEL_INSTRUCAO": (116, 1)}
 CASA = {"COD_UPA": (8, 9), "NUM_DOM": (17, 2), "V0202": (20, 1), "V0204": (22, 1), "V0207": (26, 1),
         "V0209": (28, 1), "V02111": (34, 2), "V0212": (38, 1), "V02141": (40, 1), "V02142": (41, 1),
@@ -83,6 +83,23 @@ def privacoes(d):
         "acesso_a_saude": d.SEM_ACESSO == 1,
         "inseguranca_alimentar": d.V6199.isin([3, 4]),
     }).astype("int8")
+
+
+def familias(d, matriz):
+    """Uma linha por família: privações, peso (em pessoas) e características que não entram no índice."""
+    chave = [d[c] for c in FAMILIA]
+    chefe = d[d.V0306 == 1].set_index(FAMILIA)
+    f = matriz.groupby(chave).first()
+    f["peso"] = d.PESO_FINAL.groupby(chave).sum()
+    f["norte_nordeste"] = chefe.UF // 10 <= 2
+    f["rural"] = chefe.TIPO_SITUACAO_REG == 2
+    f["criancas"] = (d.V0403 < 15).groupby(chave).sum()
+    f["idosos"] = (d.V0403 >= 60).groupby(chave).sum()
+    f["conjuge"] = d.V0306.isin([2, 3]).groupby(chave).any()
+    f["chefe_idade"] = chefe.V0403
+    f["chefe_mulher"] = chefe.V0404 == 2
+    f["chefe_negra_ou_indigena"] = chefe.V0405.isin([2, 4, 5])
+    return f
 
 
 def alkire_foster(matriz, peso, k=1 / 3, pesos=PESOS):
